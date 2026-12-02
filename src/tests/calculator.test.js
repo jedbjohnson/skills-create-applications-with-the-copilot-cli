@@ -1,6 +1,6 @@
 const { execFileSync, spawnSync } = require('child_process');
 const path = require('path');
-const { add, subtract, multiply, divide } = require('../calculator');
+const { add, subtract, multiply, divide, modulo, power, sqrt } = require('../calculator');
 
 const CLI = path.join(__dirname, '..', 'calculator.js');
 
@@ -42,6 +42,30 @@ describe('divide', () => {
   });
 });
 
+describe('modulo', () => {
+  test('remainder of positive numbers', () => expect(modulo(10, 3)).toBe(1));
+  test('remainder with negative dividend', () => expect(modulo(-10, 3)).toBe(-1));
+  test('modulo by zero throws', () => {
+    expect(() => modulo(5, 0)).toThrow('Modulo by zero is not allowed.');
+  });
+});
+
+describe('power', () => {
+  test('raises a number to a power', () => expect(power(2, 3)).toBe(8));
+  test('supports zero and negative exponents', () => {
+    expect(power(5, 0)).toBe(1);
+    expect(power(2, -2)).toBe(0.25);
+  });
+});
+
+describe('sqrt', () => {
+  test('square root of a positive number', () => expect(sqrt(9)).toBe(3));
+  test('square root of zero', () => expect(sqrt(0)).toBe(0));
+  test('negative input throws', () => {
+    expect(() => sqrt(-1)).toThrow('Square root of a negative number is not allowed.');
+  });
+});
+
 describe('CLI', () => {
   const run = (...args) => spawnSync('node', [CLI, ...args], { encoding: 'utf8' });
 
@@ -50,6 +74,9 @@ describe('CLI', () => {
     [['subtract', '10', '4'], '6'],
     [['multiply', '45', '2'], '90'],
     [['divide', '20', '5'], '4'],
+    [['modulo', '10', '3'], '1'],
+    [['power', '2', '3'], '8'],
+    [['sqrt', '9'], '3'],
   ])('%j prints %s', (args, expected) => {
     expect(execFileSync('node', [CLI, ...args], { encoding: 'utf8' }).trim()).toBe(expected);
   });
@@ -58,6 +85,18 @@ describe('CLI', () => {
     const r = run('divide', '6', '0');
     expect(r.status).toBe(1);
     expect(r.stderr).toContain('Division by zero');
+  });
+
+  test('modulo by zero exits with error message', () => {
+    const r = run('modulo', '6', '0');
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain('Modulo by zero');
+  });
+
+  test('square root of a negative number exits with error message', () => {
+    const r = run('sqrt', '-1');
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain('Square root of a negative number');
   });
 
   test('invalid operation shows usage', () => {
