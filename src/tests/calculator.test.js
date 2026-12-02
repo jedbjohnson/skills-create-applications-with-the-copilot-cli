@@ -1,6 +1,6 @@
 const { execFileSync, spawnSync } = require('child_process');
 const path = require('path');
-const { add, subtract, multiply, divide } = require('../calculator');
+const { add, subtract, multiply, divide, modulo, power, squareRoot } = require('../calculator');
 
 const CLI = path.join(__dirname, '..', 'calculator.js');
 
@@ -39,6 +39,48 @@ describe('divide', () => {
   });
   test('zero divided by zero throws', () => {
     expect(() => divide(0, 0)).toThrow('Division by zero');
+  });
+});
+
+describe('modulo', () => {
+  test('5 % 2 = 1', () => expect(modulo(5, 2)).toBe(1));
+  test('evenly divisible gives 0', () => expect(modulo(10, 5)).toBe(0));
+  test('dividend smaller than divisor', () => expect(modulo(2, 5)).toBe(2));
+  test('negative dividend keeps sign', () => expect(modulo(-5, 2)).toBe(-1));
+  test('negative divisor', () => expect(modulo(5, -2)).toBe(1));
+  test('decimals', () => expect(modulo(5.5, 2)).toBeCloseTo(1.5));
+  test('zero dividend', () => expect(modulo(0, 3)).toBe(0));
+  test('modulo by zero throws', () => {
+    expect(() => modulo(5, 0)).toThrow('Modulo by zero is not allowed.');
+  });
+});
+
+describe('power', () => {
+  test('2 ^ 3 = 8', () => expect(power(2, 3)).toBe(8));
+  test('exponent of 0 gives 1', () => expect(power(5, 0)).toBe(1));
+  test('exponent of 1 gives base', () => expect(power(7, 1)).toBe(7));
+  test('zero base', () => expect(power(0, 5)).toBe(0));
+  test('0 ^ 0 = 1', () => expect(power(0, 0)).toBe(1));
+  test('negative base, odd exponent', () => expect(power(-2, 3)).toBe(-8));
+  test('negative base, even exponent', () => expect(power(-2, 2)).toBe(4));
+  test('negative exponent', () => expect(power(2, -2)).toBe(0.25));
+  test('fractional exponent', () => expect(power(9, 0.5)).toBe(3));
+  test('negative base with fractional exponent is NaN', () => {
+    expect(power(-4, 0.5)).toBeNaN();
+  });
+});
+
+describe('squareRoot', () => {
+  test('√16 = 4', () => expect(squareRoot(16)).toBe(4));
+  test('√0 = 0', () => expect(squareRoot(0)).toBe(0));
+  test('√1 = 1', () => expect(squareRoot(1)).toBe(1));
+  test('non-perfect square', () => expect(squareRoot(2)).toBeCloseTo(1.41421356));
+  test('decimal input', () => expect(squareRoot(0.25)).toBe(0.5));
+  test('negative number throws', () => {
+    expect(() => squareRoot(-1)).toThrow('Square root of a negative number is not allowed.');
+  });
+  test('large negative number throws', () => {
+    expect(() => squareRoot(-1e9)).toThrow('negative number');
   });
 });
 
